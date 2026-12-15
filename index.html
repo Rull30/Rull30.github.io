@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahrul Ramadhan — Frontend & Full-Stack Developer</title>
+  <meta name="description" content="Portofolio Sahrul Ramadhan — Web & Mobile Developer spesialisasi Vue.js, Nuxt 3, Laravel, dan Tailwind CSS." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: 'rgb(var(--canvas-rgb) / <alpha-value>)',
+            surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
+            border: 'rgb(var(--border-rgb) / <alpha-value>)',
+            muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+          }
+        }
+      }
+    }
+  </script>
+  <script>
+    // Set tema sebelum paint biar tidak "flash" putih saat load
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var isDark = saved ? saved === 'dark' : true;
+      document.documentElement.classList.toggle('dark', isDark);
+    })();
+  </script>
+  <style>
+    :root {
+      --canvas-rgb: 255 255 255;
+      --surface-rgb: 250 250 250;
+      --border-rgb: 228 228 231;
+      --muted-rgb: 113 113 122;
+      --text-rgb: 17 17 19;
+      --canvas: rgb(var(--canvas-rgb));
+      --surface: rgb(var(--surface-rgb));
+      --border: rgb(var(--border-rgb));
+      --muted: rgb(var(--muted-rgb));
+      --text: rgb(var(--text-rgb));
+      color-scheme: light;
+    }
+    html.dark {
+      --canvas-rgb: 10 10 10;
+      --surface-rgb: 17 17 17;
+      --border-rgb: 34 34 34;
+      --muted-rgb: 136 136 136;
+      --text-rgb: 237 237 237;
+      --canvas: rgb(var(--canvas-rgb));
+      --surface: rgb(var(--surface-rgb));
+      --border: rgb(var(--border-rgb));
+      --muted: rgb(var(--muted-rgb));
+      --text: rgb(var(--text-rgb));
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Light mode color overrides (kelas zinc di markup) ---------- */
+    html:not(.dark) .text-zinc-100 { color: #111113; }
+    html:not(.dark) .text-zinc-300 { color: #3f3f46; }
+    html:not(.dark) .text-zinc-400 { color: #52525b; }
+    html:not(.dark) .text-zinc-500 { color: #71717a; }
+    html:not(.dark) .text-zinc-600 { color: #a1a1aa; }
+
+    html:not(.dark) .bg-zinc-100 { background-color: #18181b; }
+    html:not(.dark) .text-zinc-950 { color: #fafafa; }
+    html:not(.dark) .hover\:bg-zinc-300:hover { background-color: #3f3f46; }
+
+    html:not(.dark) .bg-zinc-900 { background-color: #f4f4f5; }
+    html:not(.dark) .border-zinc-800 { border-color: #e4e4e7; }
+
+    html:not(.dark) .hover\:border-zinc-700:hover { border-color: #d4d4d8; }
+    html:not(.dark) .hover\:border-zinc-600:hover { border-color: #a1a1aa; }
+    html:not(.dark) .hover\:text-white:hover { color: #09090b; }
+    html:not(.dark) .hover\:text-zinc-100:hover { color: #111113; }
+
+    html:not(.dark) ::selection { background: #d4d4d8; color: #111113; }
+
+    /* ---------- Theme toggle icons ---------- */
+    .theme-icon-sun { display: none; }
+    .theme-icon-moon { display: block; }
+    html.dark .theme-icon-sun { display: block; }
+    html.dark .theme-icon-moon { display: none; }
+
+    /* ---------- Wave transition (View Transitions API) ---------- */
+    @media (prefers-reduced-motion: no-preference) {
+      ::view-transition-old(root) {
+        animation: none;
+      }
+      ::view-transition-new(root) {
+        animation: theme-wave 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+    }
+    @keyframes theme-wave {
+      from {
+        clip-path: circle(0 at var(--tx, 50%) var(--ty, 50%));
+      }
+      to {
+        clip-path: circle(var(--tr, 150vmax) at var(--tx, 50%) var(--ty, 50%));
+      }
+    }
+
+    /* ---------- Splash Screen ---------- */
+    #splash {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(60% 60% at 50% 45%, #161616 0%, #0A0A0A 70%),
+        #0A0A0A;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    /* Logo hitam-di-putih -> dipaksa jadi putih transparan di atas dark bg */
+    .splash-logo {
+      width: 210px;
+      max-width: 58vw;
+      height: auto;
+      filter: invert(1);
+      mix-blend-mode: screen;
+      opacity: 0;
+      transform: translateY(10px) scale(0.94);
+      animation: splashLogoIn 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s forwards;
+    }
+
+    @keyframes splashLogoIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .splash-bar {
+      position: relative;
+      width: 120px;
+      height: 2px;
+      border-radius: 999px;
+      background: #1e1e1e;
+      overflow: hidden;
+    }
+    .splash-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #525252, #fafafa, #525252);
+      transform: translateX(-100%);
+      animation: splashBar 0.95s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+    }
+    @keyframes splashBar {
+      to { transform: translateX(0); }
+    }
+
+    /* ---------- Page entrance ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+      will-change: opacity, transform;
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: none;
+    }
+    /* stagger kartu project */
+    .project-card:nth-child(2) { transition-delay: 0.06s; }
+    .project-card:nth-child(3) { transition-delay: 0.12s; }
+    .project-card:nth-child(4) { transition-delay: 0.18s; }
+    .project-card:nth-child(5) { transition-delay: 0.24s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .splash-logo,
+      .splash-bar::after { animation: none; opacity: 1; transform: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+  </style>
+</head>
+<body class="selection:bg-zinc-800 selection:text-white">
+
+  <!-- Splash Screen -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <img
+        src="assets/logo.png"
+        alt="Clever Code"
+        class="splash-logo"
+        onerror="this.style.display='none';document.getElementById('splash-fallback').style.display='block';"
+      />
+      <div id="splash-fallback" style="display:none;" class="font-mono tracking-[0.35em] text-zinc-100 text-lg">
+        CLEVER&nbsp;CODE
+      </div>
+      <div class="splash-bar"></div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-6 py-14 md:py-20">
+
+    <!-- Header / Navigation -->
+    <header class="flex items-center justify-between pb-12 border-b border-border">
+      <a href="#" class="font-mono text-sm font-medium tracking-tight text-zinc-100">
+        Clever Code
+      </a>
+      <div class="flex items-center gap-6">
+        <nav class="flex items-center gap-6 text-sm text-muted">
+          <a href="#projects" class="hover:text-zinc-100 transition-colors">Projects</a>
+          <a href="#experience" class="hover:text-zinc-100 transition-colors">Experience</a>
+          <a href="#stack" class="hover:text-zinc-100 transition-colors">Stack</a>
+          <a href="#contact" class="hover:text-zinc-100 transition-colors">Kontak</a>
+        </nav>
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Ganti tema terang / gelap"
+          class="grid place-items-center w-9 h-9 rounded-md border border-border text-muted hover:text-zinc-100 hover:border-zinc-600 transition-colors"
+        >
+          <svg class="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="py-14 border-b border-border">
+      <div class="inline-flex items-center gap-2 font-mono text-xs text-muted mb-5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Open for freelance &amp; remote collaboration</span>
+      </div>
+
+      <h1 class="text-2xl md:text-3xl font-semibold tracking-tight text-zinc-100 mb-4">
+        Sahrul Ramadhan
+      </h1>
+      <p class="text-base text-zinc-400 leading-relaxed max-w-2xl mb-8">
+        Frontend &amp; Full-Stack Developer dengan fokus pada pengembangan aplikasi web skala produksi, platform e-commerce multi-tenant, dan sistem informasi internal menggunakan ekosistem Vue.js, Nuxt 3, dan Laravel.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <a href="#contact" class="px-4 py-2.5 bg-zinc-100 text-zinc-950 font-medium rounded hover:bg-zinc-300 transition-colors">
+          Hubungi Saya
+        </a>
+        <a href="https://github.com/Rull30" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 border border-border text-zinc-300 rounded hover:border-zinc-600 hover:text-white transition-colors">
+          GitHub ↗
+        </a>
+        <a href="https://gitlab.com/Sahrul30" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 border border-border text-zinc-300 rounded hover:border-zinc-600 hover:text-white transition-colors">
+          GitLab ↗
+        </a>
+        <a href="https://www.linkedin.com/in/rull30/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 border border-border text-zinc-300 rounded hover:border-zinc-600 hover:text-white transition-colors">
+          LinkedIn ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- Selected Work & Case Studies -->
+    <section id="projects" class="py-14 border-b border-border">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+          <h2 class="font-mono text-xs uppercase tracking-widest text-muted">
+            Selected Work &amp; Case Studies
+          </h2>
+          <p class="text-xs text-zinc-500 mt-1">
+            Mencakup project publik dan studi kasus sistem internal (NDA-safe).
+          </p>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex items-center gap-2 font-mono text-xs" id="filter-buttons">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded bg-zinc-100 text-zinc-950 font-medium transition-colors">
+            Semua
+          </button>
+          <button data-filter="public" class="filter-btn px-3 py-1.5 rounded border border-border text-zinc-400 hover:text-zinc-100 transition-colors">
+            Live Web
+          </button>
+          <button data-filter="internal" class="filter-btn px-3 py-1.5 rounded border border-border text-zinc-400 hover:text-zinc-100 transition-colors">
+            Internal / NDA
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="project-list">
+
+        <!-- Project 1 -->
+        <article data-category="public" class="project-card p-6 rounded-lg bg-surface border border-border hover:border-zinc-700 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-medium text-zinc-100">
+              Warnascore — Real-Time Multi-Sport Live Score
+            </h3>
+            <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-900/60 text-emerald-400">
+                Live
+              </span>
+              <a href="https://warnascore.com" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline underline-offset-4">
+                warnascore.com ↗
+              </a>
+            </div>
+          </div>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-4">
+            Platform skor langsung dan statistik pertandingan multi-olahraga secara real-time. Membangun arsitektur frontend, manajemen state pertandingan langsung, dan optimasi rendering data berfrekuensi tinggi.
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/60">
+            <div class="flex flex-wrap gap-2 font-mono text-xs text-zinc-400">
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Nuxt 3</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Vue.js 3</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Pinia</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Laravel</span>
+            </div>
+            <span class="font-mono text-xs text-zinc-500">Role: Frontend Developer</span>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article data-category="public" class="project-card p-6 rounded-lg bg-surface border border-border hover:border-zinc-700 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-medium text-zinc-100">
+              Punyatoko — Multi-Store E-Commerce Platform
+            </h3>
+            <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-900/60 text-emerald-400">
+                Live
+              </span>
+              <a href="https://punyatoko.id" target="_blank" rel="noopener noreferrer" class="text-zinc-300 hover:text-white underline underline-offset-4">
+                punyatoko.id ↗
+              </a>
+            </div>
+          </div>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-4">
+            Platform storefront e-commerce multi-tenant. Menangani pengujian kualitas UI/UX dan fungsional (QA), validasi alur custom domain untuk tiap toko, serta penyusunan dokumentasi integrasi API token.
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/60">
+            <div class="flex flex-wrap gap-2 font-mono text-xs text-zinc-400">
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Vue.js</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">REST API</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Custom Domain</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">QA</span>
+            </div>
+            <span class="font-mono text-xs text-zinc-500">Role: Frontend &amp; QA</span>
+          </div>
+        </article>
+
+        <!-- Project 3 (Internal / NDA) -->
+        <article data-category="internal" class="project-card p-6 rounded-lg bg-surface border border-border hover:border-zinc-700 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-medium text-zinc-100">
+              Office Correspondence &amp; GPS Attendance System
+            </h3>
+            <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
+                Internal / NDA
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-4">
+            Sistem manajemen persuratan kantor, absensi berbasis validasi radius koordinat GPS, serta pengajuan cuti dan lembur lintas platform (Web Admin &amp; Mobile App). Demo lokal dengan data dummy tersedia saat diskusi.
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/60">
+            <div class="flex flex-wrap gap-2 font-mono text-xs text-zinc-400">
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Laravel</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Flutter</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">MySQL</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Bootstrap</span>
+            </div>
+            <span class="font-mono text-xs text-zinc-500">Role: Full-Stack Developer</span>
+          </div>
+        </article>
+
+        <!-- Project 4 (Internal / Public Sector) -->
+        <article data-category="internal" class="project-card p-6 rounded-lg bg-surface border border-border hover:border-zinc-700 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-medium text-zinc-100">
+              Portal Layanan Publik &amp; Sistem Manajemen Daerah
+            </h3>
+            <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
+                Agency Project
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-4">
+            Pengembangan dan pemeliharaan sistem informasi layanan publik daerah, termasuk portal informasi rumah sakit daerah, dashboard monitoring lalu lintas, dan sistem pengelolaan aset/kendaraan operasional.
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/60">
+            <div class="flex flex-wrap gap-2 font-mono text-xs text-zinc-400">
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Laravel</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">PHP 8</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">JavaScript</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">MySQL</span>
+            </div>
+            <span class="font-mono text-xs text-zinc-500">Role: Web Developer</span>
+          </div>
+        </article>
+
+        <!-- Project 5 (Personal / Side Project) -->
+        <article data-category="public" class="project-card p-6 rounded-lg bg-surface border border-border hover:border-zinc-700 transition-colors">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-medium text-zinc-100">
+              Babol Movie — Multi-Language Film Catalog App
+            </h3>
+            <div class="flex items-center gap-3 font-mono text-xs shrink-0">
+              <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
+                Personal Project
+              </span>
+            </div>
+          </div>
+          <p class="text-sm text-zinc-400 leading-relaxed mb-4">
+            Aplikasi katalog film interaktif berbasis TMDB API dengan fitur live search suggestions, skeleton loading state, dan dukungan multi-bahasa (ID, EN, ES, PT).
+          </p>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-border/60">
+            <div class="flex flex-wrap gap-2 font-mono text-xs text-zinc-400">
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Vue 3</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Pinia</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Vue I18n</span>
+              <span class="px-2 py-0.5 rounded bg-canvas border border-border">Tailwind CSS</span>
+            </div>
+            <span class="font-mono text-xs text-zinc-500">Role: Creator</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Experience Summary -->
+    <section id="experience" class="py-14 border-b border-border">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-muted mb-8">
+        Experience &amp; Background
+      </h2>
+
+      <div class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div>
+            <h3 class="text-sm font-medium text-zinc-100">Frontend &amp; Full-Stack Web Developer</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Software House &amp; Agency Projects — Cianjur, Jawa Barat</p>
+          </div>
+          <span class="font-mono text-xs text-zinc-500">Okt 2023 — Sekarang</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div>
+            <h3 class="text-sm font-medium text-zinc-100">Independent Web Developer (Clever Code)</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Freelance Web, Mobile MVP, &amp; Sistem Informasi Custom</p>
+          </div>
+          <span class="font-mono text-xs text-zinc-500">2024 — Sekarang</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div>
+            <h3 class="text-sm font-medium text-zinc-100">Sertifikasi Kompetensi Software Developer</h3>
+            <p class="text-xs text-zinc-400 mt-0.5">Badan Nasional Sertifikasi Profesi (BNSP) • Lulusan RPL SMKN 1 Cianjur</p>
+          </div>
+          <span class="font-mono text-xs text-zinc-500">2023</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section id="stack" class="py-14 border-b border-border">
+      <h2 class="font-mono text-xs uppercase tracking-widest text-muted mb-8">
+        Core Tech Stack
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+        <div>
+          <h3 class="font-mono text-xs text-zinc-300 mb-3">Frontend</h3>
+          <ul class="space-y-2 text-zinc-400">
+            <li>Vue.js 3 (Composition API)</li>
+            <li>Nuxt 3 / Pinia / Vuex</li>
+            <li>Tailwind CSS / Bootstrap</li>
+            <li>HTML5 / CSS3 / JavaScript</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-mono text-xs text-zinc-300 mb-3">Backend &amp; Mobile</h3>
+          <ul class="space-y-2 text-zinc-400">
+            <li>Laravel (Eloquent, Octane)</li>
+            <li>Node.js / Express.js</li>
+            <li>Golang (REST API)</li>
+            <li>Flutter</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-mono text-xs text-zinc-300 mb-3">Database &amp; Workflow</h3>
+          <ul class="space-y-2 text-zinc-400">
+            <li>MySQL / PostgreSQL / Redis</li>
+            <li>Git (GitLab &amp; GitHub)</li>
+            <li>REST API &amp; DBML Design</li>
+            <li>Linux / WSL Environment</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <footer id="contact" class="pt-14">
+      <h2 class="text-lg font-medium text-zinc-100 mb-2">
+        Diskusi Project atau Peluang Kerja
+      </h2>
+      <p class="text-sm text-zinc-400 mb-6">
+        Untuk kebutuhan kolaborasi project atau permintaan live walkthrough sistem internal (dengan data dummy), silakan hubungi langsung melalui kontak berikut.
+      </p>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 border-t border-border font-mono text-xs text-zinc-400">
+        <div class="flex flex-wrap gap-6">
+          <a href="mailto:ramadhan69628@gmail.com" class="hover:text-zinc-100 transition-colors">
+            ramadhan69628@gmail.com
+          </a>
+          <a href="https://wa.me/6287793183539" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-100 transition-colors">
+            WhatsApp ↗
+          </a>
+        </div>
+        <span class="text-zinc-600">
+          © 2026 Sahrul Ramadhan
+        </span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Minimal Filter Script -->
+  <script>
+    const buttons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.project-card');
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+
+        buttons.forEach(b => {
+          b.classList.remove('bg-zinc-100', 'text-zinc-950', 'font-medium');
+          b.classList.add('border', 'border-border', 'text-zinc-400');
+        });
+        btn.classList.add('bg-zinc-100', 'text-zinc-950', 'font-medium');
+        btn.classList.remove('border', 'border-border', 'text-zinc-400');
+
+        cards.forEach(card => {
+          if (filter === 'all' || card.getAttribute('data-category') === filter) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  </script>
+
+  <!-- Splash + Page Entrance Script -->
+  <script>
+    (function () {
+      const splash = document.getElementById('splash');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = document.querySelectorAll('header, section, article.project-card, footer');
+
+      // siapkan elemen animasi (skip kalau user minta kurangi gerakan)
+      if (!reduceMotion) {
+        targets.forEach((el) => el.classList.add('reveal'));
+      }
+
+      const startReveal = () => {
+        if (reduceMotion) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('in-view');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+        );
+        targets.forEach((el) => io.observe(el));
+      };
+
+      const hideSplash = () => {
+        splash.classList.add('is-hidden');
+        document.body.style.overflow = '';
+        window.setTimeout(() => splash.remove(), 500);
+        startReveal();
+      };
+
+      // Tampil setiap kali halaman dimuat (satu layar penuh)
+      document.body.style.overflow = 'hidden';
+      window.setTimeout(hideSplash, 1050);
+
+      // pastikan tidak macet kalau tab dibuka di background
+      window.addEventListener('pageshow', (e) => {
+        if (e.persisted && splash.isConnected) hideSplash();
+      });
+    })();
+  </script>
+
+  <!-- Theme Toggle (wave reveal dari tombol) -->
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('theme-toggle');
+      if (!btn) return;
+
+      const applyTheme = (dark) => {
+        root.classList.toggle('dark', dark);
+        localStorage.setItem('theme', dark ? 'dark' : 'light');
+      };
+
+      btn.addEventListener('click', () => {
+        const toDark = !root.classList.contains('dark');
+
+        // Titik pusat tombol sebagai asal gelombang
+        const rect = btn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const radius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        root.style.setProperty('--tx', x + 'px');
+        root.style.setProperty('--ty', y + 'px');
+        root.style.setProperty('--tr', radius + 'px');
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!document.startViewTransition || reduceMotion) {
+          applyTheme(toDark);
+          return;
+        }
+
+        document.startViewTransition(() => applyTheme(toDark));
+      });
+    })();
+  </script>
+
+</body>
+</html>
